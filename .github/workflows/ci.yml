@@ -1,0 +1,21 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: py_compile
+        run: python3 -m py_compile src/sonos_buddy.py tests/test_sonos_buddy.py
+      - name: bash syntax check
+        run: bash -n install.sh uninstall.sh
+      - name: Unit tests (mocked soco, no network)
+        run: python3 -m unittest discover -s tests -v
