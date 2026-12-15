@@ -29,7 +29,7 @@ if ! command -v brew >/dev/null 2>&1; then
 fi
 
 echo "==> SwiftBar"
-if ! command -v swiftbar >/dev/null 2>&1 && [[ ! -d "/Applications/SwiftBar.app" ]]; then
+if [[ ! -d "/Applications/SwiftBar.app" ]]; then
   brew install --cask swiftbar
 fi
 
@@ -38,30 +38,18 @@ python3 -m venv "$VENV_DIR"
 "$VENV_DIR/bin/pip" install --upgrade pip >/dev/null
 "$VENV_DIR/bin/pip" install "soco>=0.30"
 
-echo "==> Téléchargement d'airupnp (AirConnect, build macOS arm64)"
+echo "==> Téléchargement d'airupnp (AirConnect, macOS arm64, version épinglée + SHA-256)"
+AIRCONNECT_TAG="1.12.7"
+AIRCONNECT_SHA256="f8181e02005e09783c6ead3204430c4538d5257454781bb4a208ac3ce1530cc1"
 mkdir -p "$BIN_DIR"
-ASSET_URL="$(curl -fsSL "https://api.github.com/repos/${AIRCONNECT_REPO}/releases/latest" | python3 -c '
-import json, sys
-data = json.load(sys.stdin)
-candidates = [a["browser_download_url"] for a in data["assets"]
-              if "airupnp" in a["name"].lower()
-              and "macos" in a["name"].lower()
-              and "arm64" in a["name"].lower()]
-if not candidates:
-    sys.exit("aucun asset airupnp macOS arm64 trouvé dans la dernière release")
-print(candidates[0])
-')"
-echo "    asset : $ASSET_URL"
+ASSET_URL="https://github.com/${AIRCONNECT_REPO}/releases/download/${AIRCONNECT_TAG}/AirConnect-${AIRCONNECT_TAG}.zip"
 TMP_ASSET="$(mktemp)"
 curl -fsSL "$ASSET_URL" -o "$TMP_ASSET"
-if [[ "$ASSET_URL" == *.zip ]]; then
-  unzip -o "$TMP_ASSET" -d "$BIN_DIR" >/dev/null
-  rm -f "$TMP_ASSET"
-  find "$BIN_DIR" -type f -name "airupnp*" -exec chmod +x {} +
-else
-  mv "$TMP_ASSET" "$BIN_DIR/airupnp"
-  chmod +x "$BIN_DIR/airupnp"
-fi
+echo "$AIRCONNECT_SHA256  $TMP_ASSET" | shasum -a 256 -c -
+unzip -o -j "$TMP_ASSET" "airupnp-macos-arm64" -d "$BIN_DIR" >/dev/null
+rm -f "$TMP_ASSET"
+mv "$BIN_DIR/airupnp-macos-arm64" "$BIN_DIR/airupnp"
+chmod +x "$BIN_DIR/airupnp"
 
 echo "==> LaunchAgent AirConnect (démarrage auto au login)"
 mkdir -p "$LAUNCH_AGENTS_DIR" "$LOG_DIR"

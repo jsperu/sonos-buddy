@@ -207,6 +207,28 @@ class SonosMenuTest(unittest.TestCase):
         self.assertEqual(rc, 0)
         self.assertIn(("set_volume", 35), self.cuisine.calls)
 
+    def test_action_escapes_quotes_and_backslashes(self):
+        item = sonos_buddy.action("test", 'Nom "Salon" \\ spécial')
+        self.assertIn('param1="Nom \\"Salon\\" \\\\ spécial"', item)
+
+    def test_menu_without_players_has_no_phantom_param(self):
+        menu = sonos_buddy.build_menu([], [])
+        self.assertIn("Relancer la découverte", menu)
+        self.assertNotIn('param1="refresh"', menu)
+
+    def test_main_vol_invalid_delta_returns_usage(self):
+        self.assertEqual(sonos_buddy.main(["sonos_buddy.py", "vol", "Cuisine", "abc"]), 2)
+
+    def test_apply_partial_returns_error(self):
+        presets_path = sonos_buddy.PRESETS_FILE
+        with open(presets_path, "w", encoding="utf-8") as fh:
+            json.dump({"presets": [
+                {"name": "Partiel", "coordinator": "Salon", "members": ["Era 100", "Inconnue"]}
+            ]}, fh)
+        rc = sonos_buddy.cmd_apply(self.players, "Partiel")
+        self.assertEqual(rc, 1)
+        self.assertIn(("join", "Salon"), self.era.calls)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -79,8 +79,12 @@ def track_label(player):
     return title
 
 
+def escape_param(value):
+    return str(value).replace("\\", "\\\\").replace('"', '\\"')
+
+
 def action(label, *params):
-    args = " ".join('param%d="%s"' % (i + 1, value) for i, value in enumerate(params))
+    args = " ".join('param%d="%s"' % (i + 1, escape_param(value)) for i, value in enumerate(params))
     return '%s | bash="%s" %s refresh=true terminal=false' % (label, SCRIPT_PATH, args)
 
 
@@ -89,7 +93,7 @@ def build_menu(players, presets):
     if not players:
         lines.append("🎵 Aucune enceinte trouvée (vérifier le réseau)")
         lines.append("---")
-        lines.append(action("Relancer la découverte", "refresh"))
+        lines.append(action("Relancer la découverte"))
         return "\n".join(lines) + "\n"
 
     groups = {}
@@ -167,13 +171,15 @@ def cmd_apply(players, preset_name):
             if coord is None:
                 log_error("apply: coordinateur «%s» introuvable" % preset.get("coordinator"))
                 return 1
+            failed = False
             for member_name in preset.get("members", []):
                 member = find_player(players, member_name)
                 if member is None:
                     log_error("apply: enceinte «%s» introuvable" % member_name)
+                    failed = True
                     continue
                 member.join(coord)
-            return 0
+            return 1 if failed else 0
     log_error("apply: préréglage «%s» introuvable" % preset_name)
     return 1
 
@@ -253,6 +259,12 @@ def main(argv):
     if len(args) != arity:
         log_error(USAGE)
         return 2
+    if command == "vol":
+        try:
+            int(args[1])
+        except ValueError:
+            log_error(USAGE)
+            return 2
 
     try:
         players = discover_players()

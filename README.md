@@ -32,8 +32,9 @@ L'installation :
 1. vérifie macOS + arm64 ;
 2. installe **SwiftBar** via Homebrew si absent ;
 3. crée un `.venv` Python et installe `soco>=0.30` ;
-4. télécharge la dernière release `airupnp` **macOS arm64** du projet
-   [philippe44/AirConnect](https://github.com/philippe44/AirConnect) dans `bin/` ;
+4. télécharge la release **épinglée** (`1.12.7`) du projet
+   [philippe44/AirConnect](https://github.com/philippe44/AirConnect), vérifie son empreinte
+   **SHA-256** puis extrait le binaire `airupnp` **macOS arm64** dans `bin/` ;
 5. génère et charge le LaunchAgent `com.sonos-buddy.airconnect` (démarrage auto au login,
    logs dans `~/Library/Logs/sonos-buddy/`) ;
 6. copie le plugin dans `~/Library/Application Support/SwiftBar/Plugins/sonos_buddy.py`
