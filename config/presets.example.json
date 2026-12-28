@@ -1,0 +1,14 @@
+{
+  "presets": [
+    {
+      "name": "Salon complet",
+      "coordinator": "Salon",
+      "members": ["Era 100"]
+    },
+    {
+      "name": "Bureau seul",
+      "coordinator": "Bureau",
+      "members": ["Play:1"]
+    }
+  ]
+}
